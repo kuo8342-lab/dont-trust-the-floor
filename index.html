@@ -1,40 +1,56 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <title>Don't Trust The Floor — Cheeky Troll Platformer</title>
-  <link rel="manifest" href="/manifest.json">
+  <title>別相信地板 Don't Trust The Floor — 惡魔改造版</title>
   <style>
     * { box-sizing:border-box; user-select:none; -webkit-user-select:none; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif; background:#111827; color:#f9fafb; display:flex; flex-direction:column; align-items:center; min-height:100vh; }
-    .top { width:100%; max-width:760px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
-    .top a { color:#9ca3af; text-decoration:none; font-size:13px; font-weight:600; }
+    body { margin:0; font-family:"Microsoft JhengHei",-apple-system,BlinkMacSystemFont,"Inter",sans-serif; background:#111827; color:#f9fafb; display:flex; flex-direction:column; align-items:center; min-height:100vh; padding-bottom:20px; }
+    .top { width:100%; max-width:760px; padding:12px 16px 6px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; }
+    .brand { font-weight:800; font-size:16px; display:flex; align-items:center; gap:8px; }
+    .stats { display:flex; align-items:center; gap:12px; font-size:13.5px; font-weight:700; }
+    .diff-btn { padding:5px 12px; border-radius:999px; border:1px solid #4b5563; background:#1f2937; color:#fde047; font-weight:800; font-size:13px; cursor:pointer; transition:all .15s; }
+    .diff-btn.demon { background:#7f1d1d; border-color:#ef4444; color:#fecaca; box-shadow:0 0 12px rgba(239,68,68,.45); }
     .quip { width:100%; max-width:740px; margin:4px 16px 10px; padding:10px 16px; border-radius:12px; background:#1f2937; border:1px solid #374151; font-size:14.5px; font-weight:700; color:#fde047; text-align:center; min-height:44px; display:flex; align-items:center; justify-content:center; }
     canvas { background:#fef3c7; border-radius:14px; border:3px solid #374151; max-width:96vw; height:auto; box-shadow:0 16px 40px rgba(0,0,0,.45); }
-    .touch { display:flex; justify-content:space-between; width:100%; max-width:740px; padding:12px 16px; gap:12px; }
-    .tbtn { flex:1; padding:14px; border-radius:12px; border:1px solid #4b5563; background:#1f2937; color:#fff; font-size:16px; font-weight:800; touch-action:manipulation; }
+    .touch { display:flex; justify-content:space-between; width:100%; max-width:740px; padding:12px 16px 6px; gap:10px; }
+    .tbtn { flex:1; padding:13px; border-radius:12px; border:1px solid #4b5563; background:#1f2937; color:#fff; font-size:15.5px; font-weight:800; cursor:pointer; touch-action:manipulation; }
     .tbtn:active { background:#374151; }
+    .lvl-bar { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px; width:100%; max-width:740px; padding:4px 16px; }
+    .lvl-bar span { font-size:12.5px; color:#9ca3af; font-weight:700; margin-right:4px; }
+    .lbtn { padding:5px 10px; border-radius:8px; border:1px solid #374151; background:#1f2937; color:#d1d5db; font-size:12.5px; font-weight:700; cursor:pointer; }
+    .lbtn.active { background:#f59e0b; color:#111827; border-color:#f59e0b; }
+    .legend { font-size:12px; color:#9ca3af; margin-top:6px; text-align:center; padding:0 16px; }
     #fakeWin { position:fixed; padding:14px 22px; background:#10b981; color:#fff; border:none; border-radius:12px; font-weight:800; font-size:15px; cursor:pointer; display:none; box-shadow:0 10px 25px rgba(0,0,0,.4); z-index:99; }
   </style>
 </head>
 <body>
   <header class="top">
-    <a href="/">← FocusPlay</a>
-    <div style="font-weight:800;">😈 Don't Trust The Floor · <span id="lvlTxt">Level 1/5</span></div>
-    <div style="font-size:13px;color:#f87171;font-weight:700;">💀 Deaths: <span id="deathTxt">0</span></div>
+    <div class="brand">😈 別相信地板 · <span id="lvlTxt">第 1/7 關</span></div>
+    <div class="stats">
+      <button class="diff-btn" id="diffBtn" title="點擊切換普通／惡魔難度">🙂 普通難度</button>
+      <span style="color:#60a5fa;">⏱️ <span id="timeTxt">00:00.0</span></span>
+      <span style="color:#f87171;">💀 死亡：<span id="deathTxt">0</span></span>
+    </div>
   </header>
 
-  <div class="quip" id="quipBox">Level 1: Just walk to the green flag. Totally normal. Nothing weird here.</div>
+  <div class="quip" id="quipBox">第 1 關：只要走到綠色旗子就好，非常正常，絕對沒有陷阱。</div>
   <canvas id="c" width="720" height="380"></canvas>
 
   <div class="touch">
-    <button class="tbtn" id="bLeft">◀ Left</button>
-    <button class="tbtn" id="bRight">Right ▶</button>
-    <button class="tbtn" id="bJump" style="background:#f59e0b;color:#111827;border-color:#f59e0b;">▲ Jump</button>
-    <button class="tbtn" id="bReset" style="max-width:90px;">↻</button>
+    <button class="tbtn" id="bLeft">◀ 左移</button>
+    <button class="tbtn" id="bRight">右移 ▶</button>
+    <button class="tbtn" id="bJump" style="background:#f59e0b;color:#111827;border-color:#f59e0b;">▲ 跳躍</button>
+    <button class="tbtn" id="bReset" style="max-width:105px;">↻ 重來 (R)</button>
   </div>
-  <button id="fakeWin">🎉 YOU WIN! Click for Level 6 →</button>
+
+  <div class="lvl-bar" id="lvlBar">
+    <span>快速選關：</span>
+  </div>
+  <div class="legend">鍵盤操作：← → 或 A D 移動 ｜ ↑ / W / 空白鍵 跳躍 ｜ R 重設當前關卡 ｜ M 切換普通/惡魔難度</div>
+
+  <button id="fakeWin">🎉 恭喜全破 7 關！點我領取冠軍獎盃 →</button>
 
   <script>
   (() => {
@@ -42,15 +58,20 @@
     const quipBox = document.getElementById('quipBox');
     const lvlTxt = document.getElementById('lvlTxt');
     const deathTxt = document.getElementById('deathTxt');
+    const timeTxt = document.getElementById('timeTxt');
+    const diffBtn = document.getElementById('diffBtn');
     const fakeWin = document.getElementById('fakeWin');
+    const lvlBar = document.getElementById('lvlBar');
 
+    const TOTAL_LEVELS = 7;
     const QUIPS = [
-      "Oh, you thought THAT floor was real? Cute.",
-      "Gravity sends its warmest regards.",
-      "Trust issues unlocked (+1).",
-      "So close! And yet so hilariously dead.",
-      "Have you tried NOT falling into obvious traps?",
-      "Skill issue? No, definitely the floor's fault.",
+      "喔？你真的以為那塊地板可以踩？真可愛。",
+      "地心引力向你獻上最誠摯的問候。",
+      "信任危機成就解鎖 (+1)。",
+      "差一點點就過了！但死得非常有喜感。",
+      "你有考慮過『不要跳進明顯的陷阱』嗎？",
+      "技術問題？不，這絕對是地板跟飛鋸的錯。",
+      "連空中的道具都敢亂吃，勇氣可嘉！",
     ];
 
     let actx = null;
@@ -67,65 +88,154 @@
     }
 
     let level = 0, deaths = 0, shake = 0, particles = [], fakeDodges = 0;
+    let demonMode = false; // false = 普通難度 (1.0x), true = 惡魔難度 (1.45x 機關速度 + 較短容錯)
+    let elapsedFrames = 0, timerPaused = false;
     const keys = { l: false, r: false, j: false };
-    let player, platforms, spikes, goal, ceilingY, inverted, flagMoved;
 
-    function loadLevel(idx) {
+    let player, platforms, spikes, saws, swapZones, gravZones, fakeItems, goal;
+    let ceilingY, inverted, flagMoved, gravDir, sawAngle = 0;
+
+    // 建立快速選關按鈕
+    const lvlButtons = [];
+    for (let i = 0; i < TOTAL_LEVELS; i++) {
+      const b = document.createElement('button');
+      b.className = 'lbtn';
+      b.textContent = `第 ${i + 1} 關`;
+      b.onclick = () => { loadLevel(i); b.blur(); };
+      lvlBar.appendChild(b);
+      lvlButtons.push(b);
+    }
+
+    function updateDiffUI() {
+      diffBtn.className = 'diff-btn' + (demonMode ? ' demon' : '');
+      diffBtn.textContent = demonMode ? '🔥 惡魔難度 (1.45x)' : '🙂 普通難度';
+    }
+
+    diffBtn.onclick = () => {
+      demonMode = !demonMode;
+      updateDiffUI();
+      sfx(demonMode ? 220 : 520, 0.16, 'sawtooth', demonMode ? -90 : 180);
+      loadLevel(level, demonMode ? "🔥 已切換為【惡魔難度】：飛鋸與機關全面加速，土狼時間減半！" : "🙂 已切換回【普通難度】：機關速度恢復正常。");
+      diffBtn.blur();
+    };
+
+    function loadLevel(idx, customMsg) {
       level = idx;
-      lvlTxt.textContent = `Level ${idx + 1}/5`;
+      lvlTxt.textContent = `第 ${idx + 1}/${TOTAL_LEVELS} 關`;
+      lvlButtons.forEach((b, i) => b.classList.toggle('active', i === idx));
       fakeWin.style.display = 'none';
+      timerPaused = false;
       fakeDodges = 0;
       inverted = false;
       flagMoved = false;
+      gravDir = 1; // 1 = 正常向下重力, -1 = 反重力飛向天花板
       ceilingY = -40;
       player = { x: 46, y: 260, vx: 0, vy: 0, w: 24, h: 24, onGround: false, coyote: 0 };
       spikes = [];
+      saws = [];
+      swapZones = [];
+      gravZones = [];
+      fakeItems = [];
 
       if (idx === 0) {
-        quipBox.textContent = "Level 1: Just walk to the green flag. Totally normal. Promise.";
+        quipBox.textContent = customMsg || "第 1 關：只要走到綠色旗子就好。非常正常，我發誓。";
         platforms = [
           { x: 0, y: 310, w: 240, h: 70 },
-          { x: 240, y: 310, w: 120, h: 70, trapDrop: true, dropped: false }, // drops when stepped near!
+          { x: 240, y: 310, w: 120, h: 70, trapDrop: true, dropDelay: 0, timer: 0, triggered: false, dropped: false },
           { x: 360, y: 310, w: 360, h: 70 },
         ];
-        goal = { x: 520, y: 274, w: 26, h: 36, runAway: true }; // runs to 665 when you get close!
+        goal = { x: 520, y: 274, w: 26, h: 36, runAway: true };
       } else if (idx === 1) {
-        quipBox.textContent = "Level 2: Jump the gap. Definitely do NOT expect spikes to pop out.";
+        quipBox.textContent = customMsg || "第 2 關：跳過空隙就好，絕對不會有地刺彈出來，也別亂吃空中二段跳！";
         platforms = [
           { x: 0, y: 310, w: 190, h: 70 },
           { x: 250, y: 280, w: 140, h: 24 },
           { x: 460, y: 310, w: 260, h: 70 },
         ];
         spikes = [
-          { x: 300, y: 280, w: 38, h: 16, hidden: true, triggerX: 255 }, // pops up mid-platform!
+          { x: 300, y: 280, w: 38, h: 16, hidden: true, triggerX: 255 },
           { x: 540, y: 310, w: 42, h: 16, hidden: true, triggerX: 500 },
+        ];
+        // 新增：誘餌「假二段跳道具」（吃了變鉛塊直接墜崖！）
+        fakeItems = [
+          { x: 425, y: 205, r: 13, type: 'anvil', label: '二段跳?', taken: false },
         ];
         goal = { x: 650, y: 274, w: 26, h: 36 };
       } else if (idx === 2) {
-        quipBox.textContent = "Level 3: Easy bridge! (Wait… why does Left feel weird?)";
+        quipBox.textContent = customMsg || "第 3 關：小心紫色『左右相反結界』與空中巡邏的旋轉飛鋸！";
         platforms = [
           { x: 0, y: 310, w: 210, h: 70 },
-          { x: 260, y: 285, w: 170, h: 24 },
+          { x: 260, y: 285, w: 175, h: 24 },
           { x: 490, y: 310, w: 230, h: 70 },
         ];
-        spikes = [{ x: 330, y: 269, w: 28, h: 16, hidden: false }];
-        goal = { x: 650, y: 274, w: 26, h: 36 };
+        spikes = [{ x: 335, y: 269, w: 28, h: 16, hidden: false }];
+        // 視覺化紫色左右相反結界 + 空中飛行圓鋸
+        swapZones = [
+          { x: 170, y: 210, w: 34, h: 100, active: true },
+        ];
+        saws = [
+          { x: 545, y: 230, r: 17, vx: 2.0, vy: 1.5, minX: 500, maxX: 625, minY: 185, maxY: 278 },
+        ];
+        goal = { x: 655, y: 274, w: 26, h: 36 };
       } else if (idx === 3) {
-        quipBox.textContent = "Level 4: The ceiling is falling AND the door is blocked. Think backwards.";
+        quipBox.textContent = customMsg || "第 4 關：天花板正在塌下來，而且右邊被牆封死了……試著逆向思考？";
         ceilingY = 0;
         platforms = [
           { x: 0, y: 310, w: 720, h: 70 },
-          { x: 580, y: 180, w: 26, h: 130 }, // solid wall blocking direct path!
+          { x: 580, y: 180, w: 26, h: 130 },
         ];
-        goal = { x: 645, y: 274, w: 26, h: 36 }; // walk OFF LEFT edge to wrap to right!
-      } else {
-        quipBox.textContent = "Level 5: The Final Boss. One tiny jump to victory.";
+        goal = { x: 645, y: 274, w: 26, h: 36 };
+      } else if (idx === 4) {
+        quipBox.textContent = customMsg || "第 5 關：鬆動跳台＋空中飛鋸夾擊！踏板抖動時快起跳！";
         platforms = [
           { x: 0, y: 310, w: 220, h: 70 },
-          { x: 290, y: 290, w: 120, h: 24, trapDrop: true, dropped: false },
-          { x: 480, y: 310, w: 240, h: 70 },
+          { x: 285, y: 290, w: 125, h: 24, trapDrop: true, dropDelay: 15, timer: 0, triggered: false, dropped: false },
+          { x: 475, y: 310, w: 245, h: 70 },
         ];
-        goal = { x: 640, y: 274, w: 26, h: 36, fakeWinTrigger: true };
+        saws = [
+          { x: 440, y: 205, r: 18, vx: 2.3, vy: 0, minX: 385, maxX: 545, minY: 205, maxY: 205 },
+        ];
+        goal = { x: 645, y: 274, w: 26, h: 36 };
+      } else if (idx === 5) {
+        // 全新第 6 關：反重力顛倒陷阱＋天花板飛鋸＋左右相反結界
+        quipBox.textContent = customMsg || "第 6 關【反重力迴廊】：踩上藍色反重力墊飛上天花板，倒著閃過飛鋸！";
+        platforms = [
+          { x: 0, y: 310, w: 215, h: 70 },
+          { x: 125, y: 0, w: 455, h: 46 }, // 天花板步道
+          { x: 485, y: 310, w: 235, h: 70 },
+        ];
+        gravZones = [
+          { x: 150, y: 286, w: 56, h: 24, targetDir: -1, label: '▲ 反重力' },
+          { x: 515, y: 46, w: 58, h: 26, targetDir: 1, label: '▼ 正重力' },
+        ];
+        saws = [
+          { x: 285, y: 66, r: 15, vx: 2.1, vy: 0, minX: 215, maxX: 365, minY: 66, maxY: 66 },
+          { x: 350, y: 210, r: 20, vx: -2.4, vy: 1.4, minX: 230, maxX: 460, minY: 155, maxY: 260 },
+        ];
+        swapZones = [
+          { x: 400, y: 46, w: 36, h: 105, active: true },
+        ];
+        goal = { x: 650, y: 274, w: 26, h: 36 };
+      } else {
+        // 全新第 7 關：終極整人魔王關（二段跳假道具 × 雙飛鋸 × 反重力 × 左右相反結界）
+        quipBox.textContent = customMsg || "第 7 關【終極魔王】：大深淵跳不過？那顆二段跳道具好像有點古怪……";
+        platforms = [
+          { x: 0, y: 310, w: 175, h: 70 },
+          { x: 360, y: 310, w: 360, h: 70 },
+        ];
+        // 第一顆道具真的會幫你二段跳過大深淵，但同時把左右鍵顛倒！第二顆則是會把你砸向飛鋸的鉛塊假道具！
+        fakeItems = [
+          { x: 255, y: 235, r: 14, type: 'boost_swap', label: '二段跳!', taken: false },
+          { x: 515, y: 190, r: 13, type: 'anvil', label: '二段跳?', taken: false },
+        ];
+        swapZones = [
+          { x: 415, y: 210, w: 34, h: 100, active: true }, // 穿過可把左右鍵換回來（或再換一次！）
+        ];
+        saws = [
+          { x: 515, y: 288, r: 15, vx: 2.3, vy: 0, minX: 460, maxX: 595, minY: 288, maxY: 288 },
+          { x: 540, y: 135, r: 18, vx: -2.2, vy: 1.2, minX: 430, maxX: 630, minY: 105, maxY: 165 },
+        ];
+        goal = { x: 655, y: 274, w: 26, h: 36, fakeWinTrigger: true };
       }
     }
 
@@ -139,54 +249,111 @@
     function die(msg) {
       deaths++;
       deathTxt.textContent = String(deaths);
-      shake = 12;
+      shake = 13;
       sfx(180, 0.25, 'sawtooth', -120);
       burst(player.x + 12, player.y + 12, '#ef4444', 22);
-      quipBox.textContent = msg || QUIPS[deaths % QUIPS.length];
-      loadLevel(level);
+      loadLevel(level, msg || QUIPS[deaths % QUIPS.length]);
     }
 
     function rectHit(a, b) {
       return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
     }
 
+    function circleRectHit(cx, cy, cr, rx, ry, rw, rh) {
+      // 略微縮小 2.5px 判定半徑讓閃避手感更公平
+      const r = Math.max(4, cr - 2.5);
+      const nx = Math.max(rx, Math.min(cx, rx + rw));
+      const ny = Math.max(ry, Math.min(cy, ry + rh));
+      const dx = cx - nx, dy = cy - ny;
+      return dx * dx + dy * dy < r * r;
+    }
+
+    function formatTime(frames) {
+      const totalSec = frames / 60;
+      const mins = Math.floor(totalSec / 60);
+      const secs = (totalSec % 60).toFixed(1);
+      return `${String(mins).padStart(2, '0')}:${secs.padStart(4, '0')}`;
+    }
+
     function update() {
-      // Level 3 sneaky control inversion past x > 220
-      if (level === 2 && player.x > 215 && !inverted) {
-        inverted = true;
-        quipBox.textContent = "😈 SURPRISE! Left & Right are now SWAPPED. Good luck!";
-        sfx(320, 0.16, 'triangle', 200);
+      if (!timerPaused) {
+        elapsedFrames++;
+        if (elapsedFrames % 3 === 0) timeTxt.textContent = formatTime(elapsedFrames);
+      }
+
+      const hazardMult = demonMode ? 1.45 : 1.0;
+      const maxCoyote = demonMode ? 3 : 6;
+      sawAngle += 0.18 * hazardMult;
+
+      // 左右相反結界觸發判定
+      for (const sz of swapZones) {
+        const inside = rectHit(player, sz);
+        if (inside && !sz._touching) {
+          sz._touching = true;
+          inverted = !inverted;
+          sfx(330, 0.15, 'triangle', inverted ? 220 : -140);
+          burst(player.x + 12, player.y + 12, '#a855f7', 14);
+          quipBox.textContent = inverted
+            ? "😈 踏入紫色結界！你的【左鍵】與【右鍵】現在相反了！"
+            : "✨ 再次穿過紫色結界！左右方向鍵恢復正常了！";
+        } else if (!inside) {
+          sz._touching = false;
+        }
+      }
+
+      // 反重力區域觸發判定
+      for (const gz of gravZones) {
+        if (rectHit(player, gz) && gravDir !== gz.targetDir) {
+          gravDir = gz.targetDir;
+          player.vy = gravDir * 2.5;
+          player.onGround = false;
+          player.coyote = 0;
+          sfx(480, 0.18, 'sine', gravDir < 0 ? 320 : -240);
+          burst(player.x + 12, player.y + 12, '#06b6d4', 18);
+          quipBox.textContent = gravDir < 0
+            ? "🙃 反重力啟動！整個人飛上天花板啦，按跳躍會往下跳！"
+            : "⬇️ 重力恢復正常！小心降落！";
+        }
       }
 
       const goL = inverted ? keys.r : keys.l;
       const goR = inverted ? keys.l : keys.r;
-      if (goL) player.vx = -4.2;
-      else if (goR) player.vx = 4.2;
+      const moveSpd = demonMode ? 4.5 : 4.2;
+      if (goL && !goR) player.vx = -moveSpd;
+      else if (goR && !goL) player.vx = moveSpd;
       else player.vx *= 0.72;
 
-      if (player.onGround) player.coyote = 6;
+      if (player.onGround) player.coyote = maxCoyote;
       else if (player.coyote > 0) player.coyote--;
 
       if (keys.j && player.coyote > 0) {
-        player.vy = -9.6;
+        player.vy = -9.6 * gravDir;
         player.onGround = false;
         player.coyote = 0;
         sfx(420, 0.1, 'square', 180);
       }
 
-      player.vy = Math.min(12, player.vy + 0.52);
+      // 支援正反重力加速度與終端速度限制
+      player.vy += 0.52 * gravDir;
+      if (gravDir > 0 && player.vy > 12) player.vy = 12;
+      if (gravDir < 0 && player.vy < -12) player.vy = -12;
+
       player.x += player.vx;
 
-      // Level 4 secret wrap-around!
-      if (level === 3 && player.x < -18) {
-        player.x = cv.width - 30;
-        quipBox.textContent = "🧠 Big brain! You actually walked off the screen!";
-        sfx(680, 0.15, 'sine', 240);
+      // 第 4 關隱藏穿左牆瞬移機制
+      if (level === 3) {
+        if (player.x < -18) {
+          player.x = cv.width - 30;
+          quipBox.textContent = "🧠 天才！你居然想到往左走出螢幕邊界繞背！";
+          sfx(680, 0.15, 'sine', 240);
+        } else if (player.x > cv.width - player.w) {
+          player.x = cv.width - player.w;
+        }
       } else {
         player.x = Math.max(0, Math.min(cv.width - player.w, player.x));
       }
 
-      // Horizontal wall collisions
+      // 水平碰撞
       for (const p of platforms) {
         if (p.dropped) continue;
         if (rectHit(player, p)) {
@@ -195,62 +362,125 @@
         }
       }
 
+      // 垂直碰撞與假地板掉落
       player.y += player.vy;
       player.onGround = false;
       for (const p of platforms) {
-        if (p.trapDrop && !p.dropped && player.x + player.w > p.x + 26 && player.x < p.x + p.w) {
-          p.dropped = true;
-          sfx(150, 0.2, 'sawtooth', -80);
-          quipBox.textContent = "😈 Oops! Forgot to bolt that floor down!";
+        if (p.trapDrop && !p.dropped) {
+          if (!p.triggered && player.x + player.w > p.x + 26 && player.x < p.x + p.w &&
+              Math.abs((player.y + player.h) - p.y) < 18) {
+            p.triggered = true;
+            p.timer = demonMode ? Math.floor((p.dropDelay || 0) * 0.65) : (p.dropDelay || 0);
+          }
+          if (p.triggered) {
+            if (p.timer <= 0) {
+              p.dropped = true;
+              sfx(150, 0.2, 'sawtooth', -80);
+              quipBox.textContent = "😈 哎呀！這塊地板忘記鎖螺絲了！";
+            } else {
+              p.timer--;
+            }
+          }
         }
         if (p.dropped) continue;
         if (rectHit(player, p)) {
-          if (player.vy > 0) { player.y = p.y - player.h; player.vy = 0; player.onGround = true; }
-          else if (player.vy < 0) { player.y = p.y + p.h; player.vy = 0; }
+          if (player.vy > 0) {
+            player.y = p.y - player.h;
+            player.vy = 0;
+            if (gravDir > 0) player.onGround = true;
+          } else if (player.vy < 0) {
+            player.y = p.y + p.h;
+            player.vy = 0;
+            if (gravDir < 0) player.onGround = true;
+          }
         }
       }
 
-      // Level 1 runaway flag
+      // 二段跳假道具判定
+      for (const it of fakeItems) {
+        if (it.taken) continue;
+        if (circleRectHit(it.x, it.y, it.r + 3, player.x, player.y, player.w, player.h)) {
+          it.taken = true;
+          if (it.type === 'anvil') {
+            // 鉛塊假道具：瞬間往下重砸！
+            player.vy = 11.5 * gravDir;
+            player.vx *= 0.25;
+            player.coyote = 0;
+            sfx(140, 0.22, 'sawtooth', -80);
+            burst(it.x, it.y, '#ef4444', 18);
+            quipBox.textContent = "🪨 騙你的！那不是二段跳，是千斤頂鉛塊！直接垂直墜落！";
+          } else if (it.type === 'boost_swap') {
+            // 惡魔二段跳：幫你彈過大深淵，但同時反轉左右鍵！
+            player.vy = -9.5 * gravDir;
+            player.vx = 4.6;
+            inverted = !inverted;
+            sfx(520, 0.18, 'triangle', 260);
+            burst(it.x, it.y, '#f59e0b', 20);
+            quipBox.textContent = "😈 獲得二段跳推進！副作用：你的左右方向鍵被掉包啦！";
+          }
+        }
+      }
+
+      // 第 1 關長腳逃跑旗子
       if (goal.runAway && !flagMoved && player.x > 470) {
         flagMoved = true;
         goal.x = 668;
         sfx(560, 0.15, 'triangle', 320);
-        quipBox.textContent = "🏃‍♂️ Nope! The flag has legs. Catch it!";
+        quipBox.textContent = "🏃‍♂️ 想得美！終點旗長出腳逃跑啦，快追！";
       }
 
-      // Level 4 falling ceiling
+      // 第 4 關下壓天花板
       if (level === 3) {
-        ceilingY += 0.36;
-        if (player.y < ceilingY + 24) return die("🥞 Flat as a pancake! Hint: try walking LEFT off the screen.");
+        ceilingY += 0.36 * hazardMult;
+        if (player.y < ceilingY + 24) {
+          return die("🥞 被壓成鬆餅了！提示：試著往【左邊】走出螢幕外？");
+        }
       }
 
-      // Spikes trigger & collision
+      // 隱藏地刺彈出與碰撞
       for (const s of spikes) {
         if (s.hidden && player.x + player.w > s.triggerX) {
           s.hidden = false; s.y -= 16; sfx(260, 0.12, 'sawtooth', 120);
-          quipBox.textContent = "😈 Peek-a-boo spikes!";
+          quipBox.textContent = "😈 驚喜嗎！隱藏地刺彈出來囉！";
         }
-        if (!s.hidden && rectHit(player, s)) return die();
+        if (!s.hidden && rectHit(player, s)) return die("🩸 一腳踩進尖刺裡了！");
       }
 
-      if (player.y > cv.height + 20) return die();
+      // 空中飛行旋轉圓鋸巡邏與碰撞
+      for (const sw of saws) {
+        sw.x += sw.vx * hazardMult;
+        sw.y += sw.vy * hazardMult;
+        if (sw.x < sw.minX) { sw.x = sw.minX; sw.vx = Math.abs(sw.vx); }
+        if (sw.x > sw.maxX) { sw.x = sw.maxX; sw.vx = -Math.abs(sw.vx); }
+        if (sw.y < sw.minY) { sw.y = sw.minY; sw.vy = Math.abs(sw.vy); }
+        if (sw.y > sw.maxY) { sw.y = sw.maxY; sw.vy = -Math.abs(sw.vy); }
+        if (circleRectHit(sw.x, sw.y, sw.r, player.x, player.y, player.w, player.h)) {
+          return die("⚙️ 被空中旋轉飛鋸切成兩半啦！");
+        }
+      }
 
-      // Goal reached
+      // 摔出上下邊界死亡
+      if (player.y > cv.height + 24 || player.y < -36) {
+        return die(gravDir < 0 ? "🌌 反重力直接飛向宇宙深處了！" : "🕳️ 掉進無底深淵啦！");
+      }
+
+      // 抵達終點旗
       if (rectHit(player, goal)) {
         sfx(580, 0.2, 'sine', 340);
         burst(goal.x + 12, goal.y + 12, '#10b981', 26);
         if (goal.fakeWinTrigger) {
-          quipBox.textContent = "🎉 You beat all 5 levels! Click the green button to claim your trophy!";
+          timerPaused = true;
+          quipBox.textContent = "🎉 太強了！7 關全部突破！快點擊綠色的領獎按鈕！";
           fakeWin.style.display = 'block';
           fakeWin.style.left = '50%'; fakeWin.style.top = '50%';
           fakeWin.style.transform = 'translate(-50%,-50%)';
-          player.x = 46;
+          player.x = 46; player.y = 260; player.vx = 0; player.vy = 0;
         } else {
           loadLevel(level + 1);
         }
       }
 
-      particles.forEach(pt => { pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.2; pt.life--; });
+      particles.forEach(pt => { pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.2 * gravDir; pt.life--; });
       particles = particles.filter(pt => pt.life > 0);
       if (shake > 0) shake *= 0.82;
     }
@@ -260,36 +490,101 @@
         fakeDodges++;
         fakeWin.style.left = (20 + Math.random() * 60) + '%';
         fakeWin.style.top = (25 + Math.random() * 50) + '%';
-        quipBox.textContent = ["😈 Too slow!", "😈 Almost had it!", "😈 Okay fine, one last click!"][fakeDodges - 1];
+        quipBox.textContent = ["😈 手速太慢囉！", "😈 差一點就點到了！", "😈 好啦不鬧了，再點最後一下！"][fakeDodges - 1];
         sfx(700, 0.08, 'square', 200);
       } else {
         fakeWin.style.display = 'none';
-        quipBox.textContent = `🏆 TRUE VICTORY! You survived all 5 troll levels in ${deaths} deaths! Restarting from Level 1...`;
-        setTimeout(() => loadLevel(0), 2600);
+        const modeTag = demonMode ? '【🔥惡魔難度】' : '【🙂普通難度】';
+        quipBox.textContent = `🏆 真正全破！你在${modeTag}耗時 ${formatTime(elapsedFrames)}、死亡 ${deaths} 次通關！3 秒後重新開始挑戰…`;
+        setTimeout(() => {
+          deaths = 0; deathTxt.textContent = '0';
+          elapsedFrames = 0; timeTxt.textContent = '00:00.0';
+          loadLevel(0);
+        }, 3200);
       }
     };
+
+    function drawSaw(sw) {
+      ctx.save();
+      ctx.translate(sw.x, sw.y);
+      ctx.rotate(sawAngle);
+      const teeth = 10;
+      const outerR = sw.r + 3;
+      const innerR = sw.r - 3;
+      ctx.fillStyle = '#475569';
+      ctx.beginPath();
+      for (let i = 0; i < teeth * 2; i++) {
+        const rad = (i * Math.PI) / teeth;
+        const r = i % 2 === 0 ? outerR : innerR;
+        const px = Math.cos(rad) * r, py = Math.sin(rad) * r;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // 鋸片金屬內圈與紅色軸心
+      ctx.beginPath();
+      ctx.arc(0, 0, sw.r * 0.56, 0, Math.PI * 2);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, 0, sw.r * 0.26, 0, Math.PI * 2);
+      ctx.fillStyle = '#dc2626';
+      ctx.fill();
+      ctx.restore();
+    }
 
     function draw() {
       ctx.save();
       if (shake > 0.5) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
       ctx.clearRect(0, 0, cv.width, cv.height);
 
-      // Platforms
-      for (const p of platforms) {
-        if (p.dropped) continue;
-        ctx.fillStyle = '#92400e';
-        ctx.fillRect(p.x, p.y, p.w, p.h);
-        ctx.fillStyle = '#b45309';
-        ctx.fillRect(p.x, p.y, p.w, 6);
+      // 左右相反紫色結界
+      for (const sz of swapZones) {
+        ctx.fillStyle = 'rgba(168, 85, 247, 0.24)';
+        ctx.fillRect(sz.x, sz.y, sz.w, sz.h);
+        ctx.strokeStyle = '#9333ea';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.strokeRect(sz.x, sz.y, sz.w, sz.h);
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#6b21a8';
+        ctx.font = 'bold 14px "Microsoft JhengHei",sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('⇄', sz.x + sz.w / 2, sz.y + sz.h / 2 + 5);
       }
 
-      // Falling ceiling
+      // 反重力墊
+      for (const gz of gravZones) {
+        ctx.fillStyle = gz.targetDir < 0 ? 'rgba(6, 182, 212, 0.32)' : 'rgba(245, 158, 11, 0.32)';
+        ctx.fillRect(gz.x, gz.y, gz.w, gz.h);
+        ctx.fillStyle = gz.targetDir < 0 ? '#0891b2' : '#d97706';
+        ctx.fillRect(gz.x, gz.targetDir < 0 ? gz.y + gz.h - 6 : gz.y, gz.w, 6);
+        ctx.font = 'bold 11px "Microsoft JhengHei",sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(gz.label, gz.x + gz.w / 2, gz.y + gz.h / 2 + 4);
+      }
+
+      // 平台（含即將掉落時的抖動紅條預警）
+      for (const p of platforms) {
+        if (p.dropped) continue;
+        const jit = (p.triggered && p.timer > 0) ? ((p.timer % 2 === 0) ? 2 : -2) : 0;
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(p.x + jit, p.y, p.w, p.h);
+        ctx.fillStyle = p.triggered ? '#dc2626' : '#b45309';
+        ctx.fillRect(p.x + jit, p.y === 0 ? p.h - 6 : p.y, p.w, 6);
+      }
+
+      // 第 4 關下壓天花板
       if (level === 3) {
         ctx.fillStyle = '#dc2626';
         ctx.fillRect(0, 0, cv.width, ceilingY + 24);
       }
 
-      // Spikes
+      // 地刺
       for (const s of spikes) {
         if (s.hidden) continue;
         ctx.fillStyle = '#dc2626';
@@ -304,7 +599,44 @@
         }
       }
 
-      // Goal Flag
+      // 二段跳假道具（發光懸浮球）
+      for (const it of fakeItems) {
+        if (it.taken) continue;
+        const bob = Math.sin(elapsedFrames * 0.1) * 3.5;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(it.x, it.y + bob, it.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#f59e0b';
+        ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 11px "Microsoft JhengHei",sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('✦', it.x, it.y + bob + 4);
+        ctx.fillStyle = '#b45309';
+        ctx.fillText(it.label, it.x, it.y + bob - it.r - 5);
+        ctx.restore();
+      }
+
+      // 空中飛行旋轉圓鋸
+      for (const sw of saws) {
+        // 巡邏虛線軌跡提示
+        if (sw.maxX > sw.minX || sw.maxY > sw.minY) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(sw.minX, sw.minY);
+          ctx.lineTo(sw.maxX, sw.maxY);
+          ctx.stroke();
+          ctx.restore();
+        }
+        drawSaw(sw);
+      }
+
+      // 終點綠旗
       ctx.fillStyle = '#111827';
       ctx.fillRect(goal.x + 2, goal.y, 4, goal.h);
       ctx.fillStyle = '#10b981';
@@ -314,14 +646,24 @@
       ctx.lineTo(goal.x + 6, goal.y + 20);
       ctx.fill();
 
-      // Player (cute cheeky square with eyes)
-      ctx.fillStyle = '#111827';
+      // 主角方塊（反重力時眼睛會顛倒在下方，左右相反時身體變紫框提示）
+      ctx.fillStyle = inverted ? '#581c87' : '#111827';
       ctx.fillRect(player.x, player.y, player.w, player.h);
       ctx.fillStyle = '#fff';
-      ctx.fillRect(player.x + 5, player.y + 6, 4, 5);
-      ctx.fillRect(player.x + 15, player.y + 6, 4, 5);
+      const eyeY = gravDir < 0 ? player.y + 13 : player.y + 6;
+      ctx.fillRect(player.x + 5, eyeY, 4, 5);
+      ctx.fillRect(player.x + 15, eyeY, 4, 5);
 
-      // Particles
+      // 頭頂狀態小標籤（左右相反 / 反重力）
+      if (inverted || gravDir < 0) {
+        ctx.font = 'bold 11px "Microsoft JhengHei",sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = inverted ? '#7e22ce' : '#0e7490';
+        const tag = (inverted ? '⇄相反 ' : '') + (gravDir < 0 ? '🙃反重力' : '');
+        ctx.fillText(tag.trim(), player.x + player.w / 2, gravDir < 0 ? player.y + player.h + 13 : player.y - 5);
+      }
+
+      // 粒子特效
       for (const pt of particles) {
         ctx.fillStyle = pt.color;
         ctx.fillRect(pt.x, pt.y, 5, 5);
@@ -331,9 +673,10 @@
 
     window.addEventListener('keydown', e => {
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.l = true;
-      if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.r = true;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD' && !e.shiftKey) keys.r = true;
       if (e.code === 'ArrowUp' || e.code === 'Space' || e.code === 'KeyW') { keys.j = true; e.preventDefault(); }
       if (e.code === 'KeyR') loadLevel(level);
+      if (e.code === 'KeyM' || (e.code === 'KeyD' && e.shiftKey)) diffBtn.click();
     });
     window.addEventListener('keyup', e => {
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.l = false;
@@ -349,7 +692,9 @@
     bindTouch('bLeft', 'l'); bindTouch('bRight', 'r'); bindTouch('bJump', 'j');
     document.getElementById('bReset').onclick = () => loadLevel(level);
 
-    loadLevel(0);
+    updateDiffUI();
+    const initLvl = Number(new URLSearchParams(location.search).get('lvl'));
+    loadLevel(initLvl >= 1 && initLvl <= TOTAL_LEVELS ? initLvl - 1 : 0);
     (function loop() { update(); draw(); requestAnimationFrame(loop); })();
   })();
   </script>
